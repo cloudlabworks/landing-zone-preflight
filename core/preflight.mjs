@@ -81,14 +81,46 @@ function tryJson(text) {
 }
 
 /**
+ * JSON objects found inside a paste that is not JSON as a whole, in order of appearance.
+ * Text around a policy is prose, never a grant, so the policy has to be read by itself.
+ * Bounded: at most 20 start positions are tried.
+ */
+function embeddedJson(text) {
+  const s = String(text);
+  const docs = [];
+  let tries = 0;
+  for (let i = 0; i < s.length && tries < 20; i++) {
+    // Objects only: a bare list inside other text (for example in Terraform) is not a policy document.
+    if (s[i] !== "{") continue;
+    tries++;
+    let depth = 0, inString = false, end = -1;
+    for (let j = i; j < s.length; j++) {
+      const c = s[j];
+      if (inString) {
+        if (c === "\\") j++;
+        else if (c === '"') inString = false;
+      } else if (c === '"') inString = true;
+      else if (c === "{" || c === "[") depth++;
+      else if (c === "}" || c === "]") { depth--; if (depth === 0) { end = j; break; } }
+    }
+    if (end < 0) continue;
+    try {
+      const doc = JSON.parse(s.slice(i, end + 1));
+      if (doc && typeof doc === "object" && !Array.isArray(doc)) { docs.push(doc); i = end; }
+    } catch { /* not JSON from here; try the next opening bracket */ }
+  }
+  return docs;
+}
+
+/**
  * Read what a policy or role grants.
  * Returns { cloud, allow: [pattern], deny: [pattern], conditional: [pattern], notes: [string], structured: bool }.
  * Structured input (policy JSON, role definition JSON) is read exactly. Other text falls back to
  * extraction, and a note says the result is a reading of unstructured text.
  */
-export function parseGrant(text, cloud) {
+/** Read one JSON document as a policy or role of that cloud. Returns the grant, or null when it is not one. */
+function readStructured(doc, cloud) {
   const g = { cloud, allow: [], deny: [], conditional: [], notes: [], structured: false };
-  const doc = tryJson(text);
   if (doc !== undefined && cloud === "aws") {
     const root = Array.isArray(doc) ? { Statement: doc } : (doc.PolicyDocument || doc.Document || doc);
     const st = arr(pick(root, "Statement", "statement"));
@@ -135,6 +167,24 @@ export function parseGrant(text, cloud) {
       return g;
     }
   }
+  return null;
+}
+
+export function parseGrant(text, cloud) {
+  const whole = tryJson(text);
+  if (whole !== undefined) {
+    const read = readStructured(whole, cloud);
+    if (read) return read;
+  } else {
+    for (const doc of embeddedJson(text)) {
+      const read = readStructured(doc, cloud);
+      if (read) {
+        read.notes.push("Text outside the policy document was ignored. Only the document itself counts as a grant.");
+        return read;
+      }
+    }
+  }
+  const g = { cloud, allow: [], deny: [], conditional: [], notes: [], structured: false };
   g.allow = extractPermissions(text, cloud);
   g.notes.push("The pasted grant was not a policy or role document this page can read exactly. Permission names were picked out of the text; deny rules, conditions and resource limits in it were not read.");
   return g;
