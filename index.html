@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Landing Zone Preflight</title>
+    <meta name="description" content="Check a cloud role against the permissions a deployment needs, before the security review. Runs in your browser.">
+    <link rel="agent-manifest" href="agent-manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assistant.css">
+    <script type="module" src="page.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Landing Zone Preflight</h1>
+      <p class="lede">Will this role let the deployment finish? Paste the permissions the deployment needs and the policy or role you have. You get what is missing, what is extra, and the corrected least-privilege document.</p>
+      <ul class="promises">
+        <li>The comparison is done by code on this page, not by an AI model.</li>
+        <li>Account, subscription and project identifiers are replaced with placeholders before the assistant sees anything.</li>
+        <li>This page only reads. It never changes anything in a cloud account.</li>
+      </ul>
+    </header>
+    <main>
+      <section class="check" aria-labelledby="check-heading">
+        <h2 id="check-heading">Check a role</h2>
+        <div class="row">
+          <label for="cloud">Cloud</label>
+          <select id="cloud">
+            <option value="">Detect from the text</option>
+            <option value="aws">AWS</option>
+            <option value="azure">Azure</option>
+            <option value="gcp">Google Cloud</option>
+          </select>
+          <button type="button" id="sample">Load the sample</button>
+          <span id="sample-note" class="note" hidden>Synthetic sample. Not a real product's list.</span>
+        </div>
+        <div class="boxes">
+          <div>
+            <label for="required">Required permissions</label>
+            <p class="hint">From the vendor's documentation. A list, a table or plain text all work.</p>
+            <textarea id="required" rows="10" spellcheck="false" placeholder="ec2:RunInstances&#10;ec2:DescribeInstances"></textarea>
+          </div>
+          <div>
+            <label for="grant">Your policy or role</label>
+            <p class="hint">Policy JSON, a role definition, or any text that names the permissions.</p>
+            <textarea id="grant" rows="10" spellcheck="false" placeholder='{ "Version": "2012-10-17", "Statement": [ ... ] }'></textarea>
+          </div>
+        </div>
+        <label for="denied">Error message, if you have one</label>
+        <textarea id="denied" rows="2" spellcheck="false" placeholder="... is not authorized to perform: ..."></textarea>
+        <div class="row">
+          <button type="button" id="run" class="primary">Check</button>
+          <button type="button" id="clear">Clear</button>
+        </div>
+      </section>
+
+      <section class="result" aria-labelledby="result-heading" aria-live="polite">
+        <h2 id="result-heading">Result</h2>
+        <p id="verdict" class="verdict">Nothing checked yet.</p>
+        <p id="counts" class="counts"></p>
+        <ul id="notes" class="notes"></ul>
+        <table id="rows" hidden>
+          <thead><tr><th scope="col">Permission</th><th scope="col">Status</th><th scope="col">Granted or refused by</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div id="excess-wrap" hidden>
+          <h3>Granted but not required</h3>
+          <ul id="excess"></ul>
+        </div>
+        <div id="fix-wrap" hidden>
+          <h3>Corrected least-privilege document</h3>
+          <p class="hint">Exactly the required permissions, nothing else. Review resource scope before use.</p>
+          <pre id="fix"></pre>
+          <button type="button" id="copy">Copy</button>
+        </div>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the preflight desk</h2>
+        <p>Paste a Terraform block, a documentation table or a raw error and ask what to fix. The assistant reads it; the page's code decides the result.</p>
+        <p class="assistant-note">Your messages and this page's data, with identifiers replaced, go to the LLM provider you choose in the settings below.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>Open source. Agent network: <a href="landing_zone_preflight.network.json">landing_zone_preflight.network.json</a>. Manifest: <a href="agent-manifest.json">agent-manifest.json</a>.</p>
+    </footer>
+  </body>
+</html>

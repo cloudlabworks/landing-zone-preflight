@@ -1,0 +1,81 @@
+{
+  "brand": "Landing Zone Preflight",
+  "networks": [
+    {
+      "name": "landing_zone_preflight",
+      "front_man": "preflight_desk",
+      "hocon": "./landing_zone_preflight.network.json",
+      "description": "Paste the permissions a deployment needs and the cloud policy or role you have. See what is missing, what is extra, and get a corrected least-privilege document.",
+      "tags": [
+        "agentified-website",
+        "iam",
+        "least-privilege",
+        "cloud"
+      ],
+      "sample_queries": [
+        "Use the sample and show me what my role is missing.",
+        "Here is my AWS policy JSON and the vendor's required list. Is the role ready?",
+        "I got an access-denied error during deployment. Which permission do I need to add?",
+        "Write the least-privilege policy for this required list.",
+        "Which of my permissions are not needed for this deployment?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "landing_zone_preflight",
+    "front_man": "preflight_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f5a4a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "landing_zone_preflight",
+        "front_man": "preflight_desk",
+        "aliases": [
+          "landing_zone_preflight",
+          "preflight_desk"
+        ],
+        "url": "landing_zone_preflight"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "get_inputs",
+      "load_sample",
+      "run_preflight",
+      "extract_permissions",
+      "get_fix_document"
+    ]
+  }
+}
