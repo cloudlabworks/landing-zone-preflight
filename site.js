@@ -7,6 +7,8 @@
 // live URL mode.
 // Landing Zone Preflight: every site action is a read, so no page object is needed here.
 
+import { guardEngine } from "./chat-guard.js";
+
 /**
  * Boots the browser runtime in the page's assistant section.
  *
@@ -43,6 +45,8 @@ export class AssistantMount {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
+      // Chat text is redacted, and pasted errors are checked by site code, before any model sees them.
+      guardEngine(booted.engine);
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;

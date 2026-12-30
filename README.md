@@ -15,7 +15,8 @@ Live site: https://cloudlabworks.github.io/landing-zone-preflight/
 - **Five site actions, all read-only.** The agents call them through the page. None of them
   changes anything outside the page, so none is marked irreversible.
 - **Pasted text is untrusted.** Account numbers, subscription IDs, project IDs, email addresses
-  and access key IDs are replaced with placeholders before any text may leave the page.
+  and access key IDs are replaced with placeholders before any text may leave the page. That
+  covers what the page actions return and what a visitor types in the chat.
 - **Bring your own key.** The site holds no model key and pays for no inference. A visitor who
   wants the agents supplies a key in the page. This site has no server to send it to.
 
@@ -27,6 +28,7 @@ Live site: https://cloudlabworks.github.io/landing-zone-preflight/
 | `landing_zone_preflight.network.json` | The agent network |
 | `core/` | Comparison logic and its tests |
 | `site-actions.js`, `page-state.js`, `page.js`, `index.html`, `styles.css` | The page and its actions |
+| `chat-guard.js` | What the chat may send to a model: identifiers replaced, credentials stopped, pasted errors checked by site code first |
 | `runtime/`, `assistant.css`, `site.js` | Reference runtime from the spec repository, see below |
 
 ## Run it
