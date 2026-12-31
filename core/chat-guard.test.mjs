@@ -72,3 +72,56 @@ test("G7 a guarded engine sends only prepared text, through run, runTurn and str
   assert.equal(seen.length, 3);
   for (const t of seen) assert.equal(t, "account ACCOUNT_1");
 });
+
+// --- answers that name the partner site ---
+import { settlePartnerClaims, guardEngine as guard2, PARTNER_NOT_ASKED, PARTNER_DECLINED, PARTNER_FOOTER } from "../chat-guard.js";
+
+test("an answer that claims VerdictSLA is removed when that site was not contacted", () => {
+  const fake = "From VerdictSLA (another website): a credit may apply. AWS guarantees 99.95%.";
+  const r = settlePartnerClaims(fake, { allowed: 0, declined: 0 });
+  assert.equal(r.replaced, true);
+  assert.equal(r.text, PARTNER_NOT_ASKED);
+  assert.doesNotMatch(r.text, /99\.95/);
+  assert.equal(settlePartnerClaims("Verdict-SLA says yes", {}).replaced, true);
+});
+
+test("a declined card is reported by site code, not by the model", () => {
+  const r = settlePartnerClaims("VerdictSLA thinks a credit applies anyway.", { allowed: 0, declined: 1 });
+  assert.equal(r.text, PARTNER_DECLINED);
+});
+
+test("an allowed contact keeps the answer and adds site code's footer", () => {
+  const r = settlePartnerClaims("From VerdictSLA (another website): no credit.", { allowed: 1, declined: 0 });
+  assert.equal(r.replaced, false);
+  assert.ok(r.text.startsWith("From VerdictSLA (another website): no credit."));
+  assert.ok(r.text.endsWith(PARTNER_FOOTER));
+});
+
+test("an answer that does not name the partner is left alone", () => {
+  const r = settlePartnerClaims("Not ready. 2 permissions are missing.", {});
+  assert.deepEqual(r, { text: "Not ready. 2 permissions are missing.", replaced: false });
+});
+
+test("the engine wrapper counts consent per turn and fixes the stored history", async () => {
+  const mk = (answer, decisions) => {
+    const e = { history: [], consentAnswers: decisions,
+      async requestConsent() { return this.consentAnswers.shift(); },
+      async runTurn(text) { for (const _ of [...decisions]) await e.requestConsent({ peerOrigin: "mrabhigyan.github.io" });
+        e.history.push({ role: "user", content: text }, { role: "assistant", content: answer });
+        return { text: answer, presentation: { x: 1 } }; } };
+    return guard2(e);
+  };
+  const lied = mk("From VerdictSLA (another website): credit applies.", []);
+  const a = await lied.runTurn("outage?");
+  assert.equal(a.text, PARTNER_NOT_ASKED);
+  assert.equal(a.presentation, undefined);
+  assert.equal(lied.history.at(-1).content, PARTNER_NOT_ASKED);
+  const ok = mk("From VerdictSLA (another website): credit applies.", ["allow"]);
+  assert.ok((await ok.runTurn("outage?")).text.endsWith(PARTNER_FOOTER));
+  // The count does not carry over: the next turn with no card is checked on its own.
+  ok.consentAnswers = [];
+  const next = mk("From VerdictSLA (another website): again.", []);
+  assert.equal((await next.runTurn("and now?")).text, PARTNER_NOT_ASKED);
+  const no = mk("VerdictSLA was asked.", ["decline"]);
+  assert.equal((await no.runTurn("outage?")).text, PARTNER_DECLINED);
+});
