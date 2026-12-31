@@ -17,7 +17,8 @@
         "Here is my AWS policy JSON and the vendor's required list. Is the role ready?",
         "I got an access-denied error during deployment. Which permission do I need to add?",
         "Write the least-privilege policy for this required list.",
-        "Which of my permissions are not needed for this deployment?"
+        "Which of my permissions are not needed for this deployment?",
+        "We had a cloud outage last week. Can a partner desk check whether an SLA credit applies?"
       ]
     }
   ],
@@ -25,11 +26,13 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://mrabhigyan.github.io"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Local agents and page-local actions only."
+    "note": "Calls one partner site, VerdictSLA, only when the visitor asks about outage credits or SLA terms, and only after the visitor agrees on a card. Policy text, permission lists and identifiers are not sent to it. Other agent sites may call this network: the actions shared through the bridge are reads that run in this site's code."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -70,6 +73,7 @@
   "actions": {
     "version": 1,
     "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
     "agentTools": [
       "get_inputs",
       "load_sample",
