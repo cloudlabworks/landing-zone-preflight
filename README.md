@@ -51,3 +51,14 @@ The check with a real model key (P2) has not been run yet.
 `runtime/`, `assistant.css` and `site.js` come from the spec repository above, Apache License 2.0.
 Details are in `RUNTIME-SOURCE.md`. Everything else is original to this project and is also
 released under the Apache License 2.0 (`LICENSE`).
+
+## Calling this network from another agent site
+
+Add `https://cloudlabworks.github.io/landing-zone-preflight/landing_zone_preflight` to the `tools` of your calling
+agent and `https://cloudlabworks.github.io` to `allowed_peers` in your manifest. Your visitor is asked first. The
+five reads run in this site's code in a hidden frame on this site's origin; pass the required list and the grant as
+text. Nothing is stored and no cloud account is touched.
+
+This site calls one partner, VerdictSLA, for questions about cloud outage credits. It is asked only when the visitor
+asks, and only after the visitor agrees on a card. Policy text and identifiers are not sent to it, and its answer
+never changes a preflight result.

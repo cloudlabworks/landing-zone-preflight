@@ -6,4 +6,8 @@
 with the greeting set, the confirmation dialog table emptied (this site has no irreversible action) and
 the page-object import removed.
 
+`bridge/action-bridge.html` is an unmodified copy of the same repository's
+`examples/marrow_point_pizza_agentified/bridge/action-bridge.html` at the same commit. `bridge/agent-manifest.json`
+and `bridge/bridge-actions.js` are original to this project.
+
 Everything else here is original to this project.

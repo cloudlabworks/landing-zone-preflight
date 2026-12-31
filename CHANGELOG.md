@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-31
+
+- Other agent sites can now call this network. An action bridge (`bridge/`) shares the five reads; the comparison still runs in this site's code.
+- Added one partner link: an agent that can ask VerdictSLA about cloud outage credits, only when the visitor asks and only after the visitor agrees on a card. It has no page action, and policy text and identifiers are not sent to it.
+- Added 7 tests for the bridge and the partner link. 45 tests in total.
+
 ## 2026-12-30
 
 - First public release: agent manifest, one three-agent network, five read-only site actions, the comparison core and the reference runtime.
